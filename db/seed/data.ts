@@ -1,14 +1,21 @@
 import hipSource from "./sources/boston-hip-vendors.json";
+import dufbSource from "./sources/boston-dufb-stores.json";
 import type { ProgramCode, VendorType } from "../../src/lib/types";
 
 /**
- * Curated seed data. Boston, MA only.
+ * Curated seed data. Boston, MA only. Idempotent upsert; vendors dropped from these lists are marked
+ * `ended` by seed() (never deleted).
  *
- * DUFB stores: the six named in docs/PRD.md §3 (the PRD text says "6"; an earlier draft said 7 —
- * only six names are given, so we seed exactly those six).
+ * DUFB stores: db/seed/sources/boston-dufb-stores.json (the six named in docs/PRD.md section 3).
+ * HIP vendors: db/seed/sources/boston-hip-vendors.json (City of Boston sources). Each row may carry its
+ * own source_url / last_verified_at; otherwise the file-level values apply.
  *
- * HIP vendors: transcribed from db/seed/sources/boston-hip-vendors.json (City of Boston sources,
- * cited by URL). The seed is an idempotent upsert.
+ * Last re-verification (WAY-54, 2026-12-10): performed against live sources via web research. HIP stays at
+ * 20 farmers-market/farm-stand rows (confirmed unchanged against boston.gov) plus 2 newly-sourced
+ * mobile_market/csa rows (Fresh Truck; The Trustees Mobile Market HIP CSA). DUFB grew from 6 to 8 stores
+ * (added Brother's Supermarket, Happy Market & Spirits, per the City's April 2026 flyer) and all 8 now have
+ * real addresses; status stays `suspended` per boston.gov (page last-updated 2026-07-02). See
+ * db/seed/sources/*.json `_comment` fields for the full source list checked.
  */
 
 export const SEED_VERIFIED_AT = "2026-12-10T00:00:00Z";
@@ -43,60 +50,60 @@ export interface SeedVendor {
   lng: number | null;
   source: string;
   source_url: string;
+  last_verified_at: string;
   program: ProgramCode;
-  status: "active" | "suspended";
+  status: "active" | "suspended" | "ended";
   status_note: string;
 }
 
 const HIP_URL = hipSource.source_urls[0];
 const HIP_NOTE =
   "Seed entry — confirm participation and schedule against the current boston.gov / DTA farmers market list before visiting.";
-const DUFB_URL = "https://www.boston.gov/departments/food-access";
-const DUFB_NOTE =
-  "Program currently suspended due to the end of a federal grant; the City is seeking alternate funding. The 50% discount is NOT available right now — check back.";
 
-const hip = (
-  name: string,
-  vendor_type: VendorType,
-  address: string | null,
-  neighborhood: string | null,
-): SeedVendor => ({
-  name,
-  vendor_type,
-  address,
-  neighborhood,
+interface HipRow {
+  name: string;
+  address: string | null;
+  neighborhood: string | null;
+  vendor_type: string;
+  source_url?: string;
+  last_verified_at?: string;
+}
+
+const hip = (r: HipRow): SeedVendor => ({
+  name: r.name,
+  vendor_type: r.vendor_type as VendorType,
+  address: r.address,
+  neighborhood: r.neighborhood,
   hours: null,
   lat: null,
   lng: null,
   source: "boston.gov / MA DTA HIP list",
-  source_url: HIP_URL,
+  source_url: r.source_url ?? HIP_URL,
+  last_verified_at: r.last_verified_at ?? hipSource.last_verified_at,
   program: "HIP",
   status: "active",
   status_note: HIP_NOTE,
 });
 
-const dufb = (name: string, address: string | null, neighborhood: string | null): SeedVendor => ({
-  name,
+const DUFB_URL = dufbSource.source_urls[0];
+
+const dufb = (r: { name: string; address: string | null; neighborhood: string | null }): SeedVendor => ({
+  name: r.name,
   vendor_type: "grocery_store",
-  address,
-  neighborhood,
+  address: r.address,
+  neighborhood: r.neighborhood,
   hours: null,
   lat: null,
   lng: null,
-  source: "PRD §3 (boston.gov Office of Food Justice DUFB list)",
+  source: "boston.gov Office of Food Justice DUFB list / April 2026 flyer",
   source_url: DUFB_URL,
+  last_verified_at: dufbSource.last_verified_at,
   program: "DUFB",
-  status: "suspended",
-  status_note: DUFB_NOTE,
+  status: dufbSource.status as SeedVendor["status"],
+  status_note: dufbSource.status_note,
 });
 
 export const VENDORS: SeedVendor[] = [
-  ...hipSource.vendors.map((v) => hip(v.name, v.vendor_type as VendorType, v.address, v.neighborhood)),
-
-  dufb("La Union Market and Butchery", null, "East Boston"),
-  dufb("Bella's Market", null, null),
-  dufb("El Valle de la Sultana", null, null),
-  dufb("Davey's Super Market", null, "Roxbury"),
-  dufb("Nubian Markets", null, "Roxbury"),
-  dufb("Dorchester Food Co-op", null, "Dorchester"),
+  ...(hipSource.vendors as HipRow[]).map(hip),
+  ...dufbSource.stores.map(dufb),
 ];

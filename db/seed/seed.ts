@@ -1,5 +1,5 @@
 import type { Db } from "../../src/lib/db";
-import { PROGRAMS, SEED_VERIFIED_AT, VENDORS } from "./data";
+import { PROGRAMS, VENDORS } from "./data";
 
 /** Idempotent seed: upserts programs by code, vendors by (name, address), incentives by PK. */
 export async function seed(db: Db): Promise<void> {
@@ -12,6 +12,7 @@ export async function seed(db: Db): Promise<void> {
       [p.code, p.name, p.description, p.benefit_text, p.funding_source],
     );
   }
+  const seededIds: number[] = [];
   for (const v of VENDORS) {
     const rows = await db.query(
       `INSERT INTO vendors (name, vendor_type, address, neighborhood, hours, lat, lng, accepts_snap, source, source_url)
@@ -22,12 +23,24 @@ export async function seed(db: Db): Promise<void> {
        RETURNING id`,
       [v.name, v.vendor_type, v.address, v.neighborhood, v.hours, v.lat, v.lng, v.source, v.source_url],
     );
+    seededIds.push(Number(rows[0].id));
     await db.query(
       `INSERT INTO vendor_incentives (vendor_id, program_id, status, status_note, last_verified_at, source_url)
        VALUES ($1, (SELECT id FROM incentive_programs WHERE code=$2), $3::incentive_status, $4, $5, $6)
        ON CONFLICT (vendor_id, program_id) DO UPDATE SET status=EXCLUDED.status,
          status_note=EXCLUDED.status_note, last_verified_at=EXCLUDED.last_verified_at, source_url=EXCLUDED.source_url`,
-      [rows[0].id, v.program, v.status, v.status_note, SEED_VERIFIED_AT, v.source_url],
+      [rows[0].id, v.program, v.status, v.status_note, v.last_verified_at, v.source_url],
     );
   }
+
+  // Stale rows: seeded HIP/DUFB incentives whose vendor is no longer in the seed are marked ended, not deleted.
+  await db.query(
+    `UPDATE vendor_incentives vi SET status='ended'::incentive_status,
+       status_note='No longer on the current official participant list (removed from seed).'
+     FROM vendors v, incentive_programs p
+     WHERE v.id=vi.vendor_id AND p.id=vi.program_id AND p.code IN ('HIP','DUFB')
+       AND v.source <> 'test' AND v.source <> 'USDA SNAP Retailer Locator'
+       AND vi.status <> 'ended' AND NOT (v.id = ANY($1::int[]))`,
+    [seededIds],
+  );
 }

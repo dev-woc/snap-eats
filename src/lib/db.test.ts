@@ -10,6 +10,7 @@ import { insertHipFixtures, makeTestDb } from "./test-db";
 import { seed } from "../../db/seed/seed";
 import { VENDORS } from "../../db/seed/data";
 import hipSource from "../../db/seed/sources/boston-hip-vendors.json";
+import dufbSource from "../../db/seed/sources/boston-dufb-stores.json";
 
 let db: Db;
 let pg: PGlite;
@@ -84,23 +85,35 @@ describe("HIP vendor types + DUFB suspended", () => {
     const types = new Set(rows.map((r) => r.vendor_type));
     for (const t of ["farmers_market", "farm_stand", "mobile_market", "csa"]) expect(types.has(t as never)).toBe(true);
   });
-  it("seeds the six named DUFB stores, all suspended with note + verified date", async () => {
+  it("seeds exactly the DUFB stores in the seed source, with the seeded status + note + verified date", async () => {
     const rows = await listVendors(db, parse("program=DUFB"));
-    expect(rows.map((r) => r.name).sort()).toEqual(
-      ["Bella's Market", "Davey's Super Market", "Dorchester Food Co-op", "El Valle de la Sultana", "La Union Market and Butchery", "Nubian Markets"].sort(),
-    );
+    expect(rows.map((r) => r.name).sort()).toEqual(dufbSource.stores.map((x) => x.name).sort());
     for (const r of rows) {
       const full = await getVendor(db, r.id);
       const i = full!.incentives.find((x) => x.code === "DUFB")!;
-      expect(i.status).toBe("suspended");
+      expect(i.status).toBe(dufbSource.status);
       expect(i.status_note).toBeTruthy();
       expect(i.last_verified_at).toBeTruthy();
     }
     const bad = await db.query(
-      "SELECT count(*)::int n FROM vendor_incentives vi JOIN incentive_programs p ON p.id=vi.program_id WHERE p.code='DUFB' AND (vi.status <> 'suspended' OR vi.status_note IS NULL)",
+      "SELECT count(*)::int n FROM vendor_incentives vi JOIN incentive_programs p ON p.id=vi.program_id WHERE p.code='DUFB' AND (vi.status::text <> $1 OR vi.status_note IS NULL OR vi.status_note = '')",
+      [dufbSource.status],
     );
     expect(bad[0].n).toBe(0);
   });
+  for (const t of ["mobile_market", "csa"] as const) {
+    const seeded = VENDORS.filter((v) => v.program === "HIP" && v.vendor_type === t);
+    it(`seeded ${t} rows (if any) are non-test HIP rows returned by listVendors`, async () => {
+      const db_rows = await db.query(
+        "SELECT count(*)::int n FROM vendors v JOIN vendor_incentives vi ON vi.vendor_id=v.id JOIN incentive_programs p ON p.id=vi.program_id WHERE p.code='HIP' AND v.vendor_type=$1::vendor_type AND v.source <> 'test'",
+        [t],
+      );
+      expect(db_rows[0].n).toBe(seeded.length);
+      const listed = await listVendors(db, parse(`program=HIP&vendorType=${t}`));
+      expect(listed.length).toBeGreaterThanOrEqual(seeded.length);
+      for (const v of seeded) expect(listed.map((r) => r.name)).toContain(v.name);
+    });
+  }
   it("getVendor returns null for unknown id", async () => {
     expect(await getVendor(db, 999999)).toBeNull();
   });
@@ -120,13 +133,53 @@ describe("seeded HIP vendors", () => {
       expect(String(r.benefit_text)).toContain("$40–$80");
     }
   });
-  it("programs are exactly HIP and DUFB; exactly 6 DUFB rows", async () => {
+  it("programs are exactly HIP and DUFB; DUFB row count matches the seed source", async () => {
     const codes = await db.query("SELECT code FROM incentive_programs ORDER BY code");
     expect(codes.map((c) => c.code)).toEqual(["DUFB", "HIP"]);
     const n = await db.query(
       "SELECT count(*)::int n FROM vendor_incentives vi JOIN incentive_programs p ON p.id=vi.program_id WHERE p.code='DUFB'",
     );
-    expect(n[0].n).toBe(6);
+    expect(n[0].n).toBe(dufbSource.stores.length);
+  });
+});
+
+describe("seed citations and schema hygiene", () => {
+  it("every seeded row has a source_url and a valid last_verified_at", async () => {
+    expect(VENDORS.length).toBeGreaterThan(0);
+    for (const v of VENDORS) {
+      expect(v.source_url).toBeTruthy();
+      expect(Number.isNaN(Date.parse(v.last_verified_at))).toBe(false);
+      expect(Date.parse(v.last_verified_at)).toBeGreaterThanOrEqual(Date.parse("2026-12-10"));
+    }
+    const rows = await db.query(
+      `SELECT count(*)::int n FROM vendor_incentives vi JOIN vendors v ON v.id=vi.vendor_id
+       WHERE v.source <> 'test' AND (vi.source_url IS NULL OR vi.source_url = '' OR vi.last_verified_at IS NULL)`,
+    );
+    expect(rows[0].n).toBe(0);
+  });
+  it("has no ebt/pan/pin/case_number fields in seed data or schema", async () => {
+    const bad = /ebt|pan|pin|case_number/i;
+    for (const k of new Set(VENDORS.flatMap((v) => Object.keys(v)))) expect(k).not.toMatch(bad);
+    const cols = await db.query(
+      "SELECT column_name FROM information_schema.columns WHERE table_name IN ('vendors','vendor_incentives')",
+    );
+    for (const c of cols) expect(String(c.column_name)).not.toMatch(bad);
+  });
+  it("vendors dropped from the seed are marked ended, not deleted", async () => {
+    await db.query(
+      "INSERT INTO vendors (name, vendor_type, address, source) VALUES ('Gone Market','farmers_market','9 Z St','boston.gov / MA DTA HIP list')",
+    );
+    await db.query(
+      `INSERT INTO vendor_incentives (vendor_id, program_id, status, last_verified_at, source_url)
+       SELECT v.id, p.id, 'active', now(), 'https://example.org' FROM vendors v, incentive_programs p WHERE v.name='Gone Market' AND p.code='HIP'`,
+    );
+    await seed(db);
+    const r = await db.query(
+      "SELECT vi.status::text s, vi.status_note FROM vendor_incentives vi JOIN vendors v ON v.id=vi.vendor_id WHERE v.name='Gone Market'",
+    );
+    expect(r.length).toBe(1);
+    expect(r[0].s).toBe("ended");
+    expect(r[0].status_note).toBeTruthy();
   });
 });
 

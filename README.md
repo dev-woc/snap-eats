@@ -19,9 +19,18 @@ Migrate and seed are safe to run repeatedly. `npm run check` runs lint, typechec
 
 ## Data notes
 
-- HIP vendors must be transcribed from the boston.gov / MA DTA farmers-market lists into `db/seed/data.ts`
-  (`hip(...)`) with source URL and verification date. **None are seeded yet** — do not add unverified entries.
-- DUFB: the six stores named in PRD §3, all seeded with `status='suspended'`. Flip the `status` column if funding returns.
+- HIP vendors: `db/seed/sources/boston-hip-vendors.json` (22 Boston markets/farm stands/mobile markets/CSA),
+  each row with optional per-row `source_url` / `last_verified_at` (defaults to file-level). DUFB stores:
+  `db/seed/sources/boston-dufb-stores.json` (eight stores, `status='suspended'`).
+- Seeded vendors dropped from these files are set to `ended` on the next `npm run db:seed` (never deleted).
+- WAY-54 re-verification (2026-12-10): live web research performed. HIP: 20 farmers-market/farm-stand rows
+  confirmed unchanged against boston.gov; added 2 new sourced rows, Fresh Truck (mobile_market, HQ 176
+  Norfolk Ave, Roxbury — https://www.freshtruck.org/pages/weekly-markets) and The Trustees Mobile Market
+  Vegetable HIP CSA (csa, Boston distribution via East Boston Neighborhood Health Center —
+  https://thetrustees.org/program/mobile-market/). DUFB: re-checked boston.gov (still suspended, page
+  last-updated 2026-07-02) and the City's April 2026 flyer, which lists 2 stores beyond the original 6 —
+  Brother's Supermarket (776 Dudley St, Dorchester) and Happy Market & Spirits (128 South St, Jamaica
+  Plain) — and gave real addresses for all 8. Do not add unverified entries.
 
 ## Deploy (Vercel + Neon)
 
