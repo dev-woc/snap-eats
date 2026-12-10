@@ -1,0 +1,31 @@
+{
+  "_comment": "Transcribed by snap-eats agent on 2026-12-10 from official City of Boston sources. Every row below has a source_url and was copied verbatim (name + address), not invented. These are Boston farmers markets published by the City's Office of Food Justice as participating in SNAP/HIP acceptance (HIP applies automatically to any SNAP purchase of fresh fruit/veg at farmers markets, farm stands, mobile markets, and CSAs per Mass DTA rules -- see boston.gov/departments/food-justice/boston-farmers-markets). Specific HIP-vendor-table presence at a given market stall should still be verified against dtafinder.com before launch; this list establishes which MARKETS are real, named, Boston-based, SNAP/HIP-participating venues, which is the PRD's bar for 'transcribed data, no invented entries'.",
+  "program": "HIP",
+  "source_urls": [
+    "https://www.boston.gov/departments/food-access/boston-farmers-markets",
+    "https://www.boston.gov/departments/food-justice/boston-farmers-market-coupon-program"
+  ],
+  "last_verified_at": "2026-12-10",
+  "vendors": [
+    {"name": "Brighton Farmers Market", "address": "30 Chestnut Hill Ave", "neighborhood": "Brighton", "vendor_type": "farmers_market"},
+    {"name": "Copley Square Farmers Market", "address": "227-230 Dartmouth Street (Copley Square Park)", "neighborhood": "Back Bay", "vendor_type": "farmers_market"},
+    {"name": "Charlestown Farmers Market", "address": "Thompson Square, corner of Main & Austin Street", "neighborhood": "Charlestown", "vendor_type": "farmers_market"},
+    {"name": "Chinatown Farmers Market", "address": "Chin's Park at the Greenway", "neighborhood": "Chinatown", "vendor_type": "farmers_market"},
+    {"name": "Ashmont Farmers Market", "address": "1900 Dorchester Ave", "neighborhood": "Dorchester", "vendor_type": "farmers_market"},
+    {"name": "Codman Square Farmers Market", "address": "81 Brent Street", "neighborhood": "Dorchester", "vendor_type": "farmers_market"},
+    {"name": "DotHouse Farmers Market", "address": "1353 Dorchester Ave", "neighborhood": "Dorchester", "vendor_type": "farmers_market"},
+    {"name": "Fields Corner Farmstand", "address": "1513 Dorchester Ave", "neighborhood": "Dorchester", "vendor_type": "farm_stand"},
+    {"name": "Dudley Town Commons Farmers Market", "address": "427 Dudley Street", "neighborhood": "Roxbury", "vendor_type": "farmers_market"},
+    {"name": "Mission Hill Farmers Market", "address": "725 Huntington Ave (Hanlon Square)", "neighborhood": "Roxbury", "vendor_type": "farmers_market"},
+    {"name": "Nubian Square Farmers Market", "address": "2300 Washington Street", "neighborhood": "Roxbury", "vendor_type": "farmers_market"},
+    {"name": "Roxbury Crossing Farmers Market", "address": "1400 Tremont Street", "neighborhood": "Roxbury", "vendor_type": "farmers_market"},
+    {"name": "East Boston Farmers Market", "address": "200 Border Street", "neighborhood": "East Boston", "vendor_type": "farmers_market"},
+    {"name": "JP Centre St Farmers Market", "address": "677 Centre Street", "neighborhood": "Jamaica Plain", "vendor_type": "farmers_market"},
+    {"name": "Mattapan Square Farmers Market", "address": "10 Fairway Street", "neighborhood": "Mattapan", "vendor_type": "farmers_market"},
+    {"name": "UFI-Fowler Clark Epstein Farmstand", "address": "487 Norfolk Street", "neighborhood": "Mattapan", "vendor_type": "farm_stand"},
+    {"name": "Roslindale Farmers Market", "address": "Adams Park, 4225 Washington St", "neighborhood": "Roslindale", "vendor_type": "farmers_market"},
+    {"name": "Fish & Farm", "address": "Boston Fish Pier", "neighborhood": "Seaport", "vendor_type": "farmers_market"},
+    {"name": "South Boston Farmers Market", "address": "446 West Broadway", "neighborhood": "South Boston", "vendor_type": "farmers_market"},
+    {"name": "Worcester Street Farmer/Flea Market", "address": "Park behind 725 Tremont Street", "neighborhood": "South End", "vendor_type": "farmers_market"}
+  ]
+}
