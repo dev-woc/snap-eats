@@ -28,7 +28,12 @@ const HAVERSINE = `(${2 * EARTH_RADIUS_KM} * asin(sqrt(least(1.0,
 /** Build the parameterised SQL for a vendor search. Pure; exported for tests. */
 export function buildVendorQuery(f: VendorFilters): { text: string; params: unknown[] } {
   const params: unknown[] = [];
-  const where: string[] = ["v.city = 'Boston'"];
+  const where: string[] = [
+    "v.city = 'Boston'",
+    // Hide vendors whose incentives are all ended: a historical ended row would
+    // otherwise duplicate the live row for the same store. No incentives => still listed.
+    "(NOT EXISTS (SELECT 1 FROM vendor_incentives e WHERE e.vendor_id = v.id) OR EXISTS (SELECT 1 FROM vendor_incentives e WHERE e.vendor_id = v.id AND e.status <> 'ended'))",
+  ];
   const nearby = f.lat !== undefined && f.lng !== undefined;
 
   if (nearby) params.push(f.lat, f.lng);
@@ -71,6 +76,8 @@ export async function listVendors(db: Db, filters: VendorFilters): Promise<Vendo
   return (await db.query(text, params)) as unknown as Vendor[];
 }
 
+// Deliberately unfiltered by incentive status: direct id lookup must still resolve
+// ended vendors for historical and audit purposes.
 export async function getVendor(db: Db, id: number): Promise<Vendor | null> {
   const text = `${SELECT_VENDOR.replace("__DIST__", "NULL::double precision")} WHERE v.id = $1 AND v.city = 'Boston'`;
   const rows = (await db.query(text, [id])) as unknown as Vendor[];
