@@ -1,0 +1,77 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import { VendorCard } from "@/components/VendorCard";
+import type { Vendor } from "@/lib/types";
+
+export default function Home() {
+  const [program, setProgram] = useState("");
+  const [vendorType, setVendorType] = useState("");
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [vendors, setVendors] = useState<Vendor[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const q = new URLSearchParams();
+    if (program) q.set("program", program);
+    if (vendorType) q.set("vendorType", vendorType);
+    if (coords) {
+      q.set("lat", String(coords.lat));
+      q.set("lng", String(coords.lng));
+      q.set("radiusKm", "10");
+    }
+    try {
+      const res = await fetch(`/api/vendors?${q}`);
+      if (!res.ok) throw new Error((await res.json()).error ?? "Request failed");
+      setVendors((await res.json()).vendors);
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load vendors");
+    }
+  }, [program, vendorType, coords]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    load();
+  }, [load]);
+
+  const locate = () =>
+    navigator.geolocation?.getCurrentPosition(
+      (p) => setCoords({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      () => setError("Could not get your location."),
+    );
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-bold">Find SNAP healthy-food incentives in Boston</h1>
+      <div className="flex flex-wrap gap-2">
+        <label className="text-sm">
+          Program
+          <select className="ml-1 rounded border p-1" value={program} onChange={(e) => setProgram(e.target.value)}>
+            <option value="">All</option>
+            <option value="HIP">HIP</option>
+            <option value="DUFB">DUFB (suspended)</option>
+            <option value="none">SNAP only (no incentive)</option>
+          </select>
+        </label>
+        <label className="text-sm">
+          Type
+          <select className="ml-1 rounded border p-1" value={vendorType} onChange={(e) => setVendorType(e.target.value)}>
+            <option value="">All</option>
+            <option value="farmers_market">Farmers market</option>
+            <option value="farm_stand">Farm stand</option>
+            <option value="mobile_market">Mobile market</option>
+            <option value="csa">CSA</option>
+            <option value="grocery_store">Grocery store</option>
+          </select>
+        </label>
+        <button type="button" onClick={locate} className="rounded bg-green-700 px-3 py-1 text-sm text-white">
+          Use my location
+        </button>
+      </div>
+      {error && <p role="alert" className="text-red-700">{error}</p>}
+      {vendors === null && !error && <p>Loading…</p>}
+      {vendors && vendors.length === 0 && <p>No vendors match these filters.</p>}
+      <ul className="space-y-3">{vendors?.map((v) => <VendorCard key={v.id} vendor={v} />)}</ul>
+    </div>
+  );
+}
