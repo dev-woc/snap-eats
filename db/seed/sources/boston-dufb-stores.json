@@ -1,0 +1,21 @@
+{
+  "_comment": "WAY-54 (2026-12-10): re-verified via live web research. boston.gov/departments/food-justice/boston-double-food-bucks still shows 'PROGRAM UPDATE: Due to the end of a federal grant, the City of Boston is temporarily suspending its Double Up Food Bucks Program' (page last-updated 2026-07-02), so status stays suspended. The current City flyer (April 2026, multi-language) lists 8 participating stores -- the original 6 plus Brother's Supermarket and Happy Market & Spirits -- with full addresses, which are now filled in below. A separate, older boston.gov graphics PDF names different stores (Alves Market, World's Best Food Market, Daily Table Dorchester/Roxbury) under 'Mayor Martin J. Walsh' branding (pre-2021); that list is stale and was not used.",
+  "program": "DUFB",
+  "source_urls": [
+    "https://content.boston.gov/sites/default/files/file/2026/04/Double%20Up%20Flyer%20APRIL%202026%20(All%20Lang).pdf",
+    "https://www.boston.gov/departments/food-justice/boston-double-food-bucks"
+  ],
+  "last_verified_at": "2026-12-10",
+  "status": "suspended",
+  "status_note": "Program currently suspended due to the end of a federal grant; the City is seeking alternate funding. The 50% discount is NOT available right now — check back.",
+  "stores": [
+    {"name": "La Union Market and Butchery", "address": "105 Chelsea Street", "neighborhood": "East Boston"},
+    {"name": "Bella's Market", "address": "75 Maverick Square", "neighborhood": "East Boston"},
+    {"name": "El Valle de la Sultana", "address": "121 Bennington Street", "neighborhood": "East Boston"},
+    {"name": "Davey's Super Market", "address": "438 Dudley Street", "neighborhood": "Roxbury"},
+    {"name": "Nubian Markets", "address": "2565 Washington Street", "neighborhood": "Roxbury"},
+    {"name": "Dorchester Food Co-op", "address": "195 Bowdoin Street", "neighborhood": "Dorchester"},
+    {"name": "Brother's Supermarket", "address": "776 Dudley Street", "neighborhood": "Dorchester"},
+    {"name": "Happy Market & Spirits", "address": "128 South Street", "neighborhood": "Jamaica Plain"}
+  ]
+}
