@@ -20,6 +20,12 @@ real compliance/PCI-adjacent research (state EBT processor agreements,
 USDA FNS rules) before it's attempted in a later version — out of scope
 for v1.
 
+That research has since been done (WAY-55, 2026-12-10): see
+`docs/PRD-ebt-compliance-addendum.md` for the USDA FNS SNAP-online
+authorization path, Massachusetts' EBT vendor (now FIS, not Conduent —
+DTA switched in April 2025), the federal PAN/PIN/PCI rules, and effort
+estimates. It confirms the boundary above rather than changing it.
+
 ## 3. Which healthy spots qualify — Boston incentive-program research
 
 jayy1312 accepted the default *framework* (surface vendors tied to
