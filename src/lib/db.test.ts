@@ -231,3 +231,60 @@ describe("USDA import", () => {
     expect(inc[0].n).toBe(0);
   });
 });
+
+describe("ended vendors hidden from listings", () => {
+  const addVendor = async (name: string, address: string | null) => {
+    const rows = await db.query(
+      "INSERT INTO vendors (name, vendor_type, address, source) VALUES ($1,'grocery_store',$2,'test') RETURNING id",
+      [name, address],
+    );
+    return rows[0].id as number;
+  };
+  const addIncentive = (vendorId: number, code: string, status: string) =>
+    db.query(
+      `INSERT INTO vendor_incentives (vendor_id, program_id, status, last_verified_at, source_url)
+       SELECT $1, p.id, $2::incentive_status, now(), 'https://example.org' FROM incentive_programs p WHERE p.code=$3`,
+      [vendorId, status, code],
+    );
+
+  let endedId: number;
+  let liveId: number;
+  beforeAll(async () => {
+    endedId = await addVendor("Ghost Store", null);
+    liveId = await addVendor("Ghost Store", "5 Ghost St");
+    await addIncentive(endedId, "DUFB", "ended");
+    await addIncentive(liveId, "DUFB", "suspended");
+  });
+
+  it("default listing returns only the live Ghost Store", async () => {
+    const rows = await listVendors(db, { ...parse(""), limit: 1000 });
+    expect(rows.filter((r) => r.name === "Ghost Store").map((g) => g.id)).toEqual([liveId]);
+  });
+  it("program=DUFB listing returns only the live Ghost Store", async () => {
+    const rows = await listVendors(db, { ...parse("program=DUFB"), limit: 1000 });
+    expect(rows.filter((r) => r.name === "Ghost Store").map((g) => g.id)).toEqual([liveId]);
+  });
+  it("getVendor still resolves the ended vendor", async () => {
+    const v = await getVendor(db, endedId);
+    expect(v).not.toBeNull();
+    expect(v!.incentives.map((i) => i.status)).toEqual(["ended"]);
+    expect(await getVendor(db, 999999)).toBeNull();
+  });
+  it("vendors with no incentives still appear", async () => {
+    await addVendor("Ghost Plain", "6 Ghost St");
+    const rows = await listVendors(db, { ...parse(""), limit: 1000 });
+    expect(rows.map((r) => r.name)).toContain("Ghost Plain");
+  });
+  it("vendors with one ended and one active incentive still appear", async () => {
+    const id = await addVendor("Ghost Mixed", "7 Ghost St");
+    await addIncentive(id, "DUFB", "ended");
+    await addIncentive(id, "HIP", "active");
+    const rows = await listVendors(db, { ...parse(""), limit: 1000 });
+    expect(rows.map((r) => r.id)).toContain(id);
+  });
+  it("filter is present for every filter combination", () => {
+    for (const qs of ["", "program=none", "program=DUFB"]) {
+      expect(buildVendorQuery(parse(qs)).text).toContain("e.status <> 'ended'");
+    }
+  });
+});
