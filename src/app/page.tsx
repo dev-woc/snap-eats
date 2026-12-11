@@ -42,7 +42,10 @@ export default function Home() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Find SNAP healthy-food incentives in Boston</h1>
+      <h1 className="text-2xl font-bold">Find healthy-food incentives in Boston — including ones that come to you</h1>
+      <p className="text-sm text-gray-700">
+        Looking for options that come to you? Filter by the Mobile market or CSA vendor types below.
+      </p>
       <div className="flex flex-wrap gap-2">
         <label className="text-sm">
           Program

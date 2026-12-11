@@ -5,8 +5,9 @@ import { Footer } from "@/components/Footer";
 import { RegisterSw } from "@/components/RegisterSw";
 
 export const metadata: Metadata = {
-  title: "snap-eats — Boston SNAP incentive finder",
-  description: "Find Boston vendors with SNAP healthy-food incentives (HIP, DUFB). No EBT payments.",
+  title: "snap-eats — Boston healthy incentive finder",
+  description:
+    "Find Boston healthy-food incentives (HIP, DUFB) and vendors that deliver or come to you, like mobile markets and CSA farm shares. No EBT payments.",
   manifest: "/manifest.webmanifest",
 };
 

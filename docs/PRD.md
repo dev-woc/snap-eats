@@ -7,8 +7,8 @@ research done before locking question 3/6.
 ## 1. Who's it for first
 
 **Boston, MA** (not Detroit). v1 targets Boston SNAP/EBT holders and the
-restaurants/vendors/retailers in Boston that participate in SNAP-adjacent
-healthy-food incentive programs.
+farmers markets, farm stands, mobile markets, CSAs and grocery stores tied
+to SNAP healthy-food incentives.
 
 ## 2. Payments
 
@@ -82,10 +82,31 @@ No restaurant-based SNAP incentive program was found operating in
 Boston as of this research; v1's "vendor" concept should stay broad
 enough (farmers market / farm stand / mobile market / CSA / grocery
 store) to match what's actually funded, rather than assuming
-restaurant delivery is the dominant case. This is a meaningful scope
-note for the product name ("snap-eats" implies restaurants) — flagged
-for revisit, not a silent decision: v1's real value is a
-farmers-market/grocery incentive finder, not restaurant delivery.
+restaurant delivery is the dominant case. The scope note for the product
+name ("snap-eats" implies restaurants) is **resolved by WAY-72**: v1 is a
+healthy incentive finder with a delivery angle, not restaurant delivery
+(see "Positioning decision" below).
+
+## Positioning decision (WAY-72, 2026-12-10)
+
+Jordan's decision: "healthy incentive finder, with delivery, maybe we can
+get a grant for funding the gaps".
+
+snap-eats is a **healthy incentive finder with a delivery angle, not a
+restaurant-delivery app**. "Delivery angle" means (per search summary of
+the mass.gov HIP FAQ, https://www.mass.gov/info-details/massachusetts-healthy-incentives-program-hip-frequently-asked-questions;
+a direct fetch returned HTTP 403):
+- Some HIP vendors offer delivery or curbside pickup, and the shopper must
+  be present to swipe their EBT card.
+- HIP CSA farm shares are paid automatically from SNAP (on the day SNAP
+  benefits arrive).
+- Mobile markets come to neighborhoods.
+- SNAP cannot pay delivery fees (FNS, https://www.fns.usda.gov/snap/online:
+  "delivery fees and other associated charges may not be paid for with SNAP
+  benefits"). That is the "gap" grants might fund.
+- snap-eats does not run delivery itself in v1.
+
+Grant research: see [`docs/grants.md`](grants.md).
 
 ## 4. Core flow
 
@@ -131,6 +152,7 @@ real EBT numbers or other benefits PII (per SOUL.md boundary).
 ## Out of scope for v1
 - EBT payment processing / checkout.
 - Restaurant-based incentive redemption (none found funded in Boston).
+- Restaurant delivery, in-app delivery ordering/dispatch, and paying delivery fees.
 - Any city/vendor outside Boston.
 - GusNIP produce-prescription referral flows (clinical, not consumer
   self-serve).

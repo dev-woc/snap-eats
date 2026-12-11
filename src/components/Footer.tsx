@@ -4,7 +4,8 @@ export function Footer() {
   return (
     <footer className="mt-12 border-t border-gray-200 p-4 text-sm text-gray-600">
       <p>
-        This app does not process EBT payments and never collects EBT card numbers, PINs or case numbers. Boston, MA
+        This app does not process EBT payments and never collects EBT card numbers, PINs or case numbers. Not a
+        delivery service. Boston, MA
         only. Incentive details can change — confirm with the vendor.
       </p>
       <p className="mt-1">
