@@ -24,6 +24,12 @@ Migrate and seed are safe to run repeatedly. `npm run check` runs lint, typechec
 - HIP vendors: `db/seed/sources/boston-hip-vendors.json` (22 Boston markets/farm stands/mobile markets/CSA),
   each row with optional per-row `source_url` / `last_verified_at` (defaults to file-level). DUFB stores:
   `db/seed/sources/boston-dufb-stores.json` (eight stores, `status='suspended'`).
+- Coordinates (WAY-71): geocoded once via Nominatim / OpenStreetMap and cached in
+  `db/seed/sources/geocodes.json` (see its `geocoded_at`). Data © OpenStreetMap contributors, ODbL 1.0
+  (http://osm.org/copyright). The app never calls Nominatim at runtime. Re-run manually with
+  `npm run geocode:vendors` (1 request/second, custom User-Agent), review the diff, then `npm run db:seed`.
+  Vendors without coordinates (no street address, or a match rejected as too imprecise) have
+  `geocode_status` = `no_address` / `failed`, are excluded from "near me", and are listed by `db:seed`.
 - Seeded vendors dropped from these files are set to `ended` on the next `npm run db:seed` (never deleted).
 - WAY-54 re-verification (2026-12-10): live web research performed. HIP: 20 farmers-market/farm-stand rows
   confirmed unchanged against boston.gov; added 2 new sourced rows, Fresh Truck (mobile_market, HQ 176

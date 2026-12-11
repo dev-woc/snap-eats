@@ -13,7 +13,8 @@
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx db/seed/run.ts",
-    "import:usda": "tsx scripts/import-usda.ts"
+    "import:usda": "tsx scripts/import-usda.ts",
+    "geocode:vendors": "tsx scripts/geocode-vendors.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
