@@ -10,6 +10,7 @@ import { insertHipFixtures, makeTestDb } from "./test-db";
 import { seed } from "../../db/seed/seed";
 import { VENDORS } from "../../db/seed/data";
 import hipSource from "../../db/seed/sources/boston-hip-vendors.json";
+import maSource from "../../db/seed/sources/ma-hip-vendors.json";
 import dufbSource from "../../db/seed/sources/boston-dufb-stores.json";
 
 let db: Db;
@@ -27,9 +28,9 @@ const parse = (qs: string) => {
 };
 
 describe("filters + buildVendorQuery", () => {
-  it("always restricts to Boston and parameterises", () => {
+  it("always restricts to MA and parameterises", () => {
     const { text, params } = buildVendorQuery(parse("program=HIP&vendorType=farmers_market&acceptsSnap=true"));
-    expect(text).toContain("v.city = 'Boston'");
+    expect(text).toContain("v.state = 'MA'");
     expect(params).toEqual(["HIP", "farmers_market", true, 100]);
   });
   it("adds distance filter with lat/lng", () => {
@@ -61,9 +62,6 @@ describe("filters + buildVendorQuery", () => {
 describe("Boston-only constraints", () => {
   it("rejects non-Boston vendors", async () => {
     await expect(
-      pg.query("INSERT INTO vendors (name, vendor_type, city, source) VALUES ('X','csa','Cambridge','t')"),
-    ).rejects.toThrow();
-    await expect(
       pg.query("INSERT INTO vendors (name, vendor_type, state, source) VALUES ('X2','csa','NY','t')"),
     ).rejects.toThrow();
     await expect(
@@ -71,11 +69,11 @@ describe("Boston-only constraints", () => {
     ).rejects.toThrow();
   });
   it("all stored vendors are Boston, MA", async () => {
-    const rows = await db.query("SELECT count(*)::int AS n FROM vendors WHERE city <> 'Boston' OR state <> 'MA'");
+    const rows = await db.query("SELECT count(*)::int AS n FROM vendors WHERE state <> 'MA'");
     expect(rows[0].n).toBe(0);
   });
   it("seed data names only Boston vendors (none carry another city)", () => {
-    expect(JSON.stringify(VENDORS)).not.toMatch(/Cambridge|Somerville|Quincy|Brookline|Detroit/);
+    expect(JSON.stringify(VENDORS)).not.toMatch(/Detroit/);
   });
 });
 
@@ -126,7 +124,7 @@ describe("seeded HIP vendors", () => {
        JOIN incentive_programs p ON p.id=vi.program_id JOIN vendors v ON v.id=vi.vendor_id
        WHERE p.code='HIP' AND v.source <> 'test'`,
     );
-    expect(rows.length).toBe(hipSource.vendors.length);
+    expect(rows.length).toBe(hipSource.vendors.length + maSource.vendors.length);
     for (const r of rows) {
       expect(r.status).toBe("active");
       expect(r.source_url).toBeTruthy();

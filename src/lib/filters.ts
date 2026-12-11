@@ -4,6 +4,7 @@ export interface VendorFilters {
   program?: ProgramCode | "none";
   vendorType?: VendorType;
   acceptsSnap?: boolean;
+  city?: string;
   lat?: number;
   lng?: number;
   radiusKm?: number;
@@ -14,6 +15,7 @@ export const DEFAULT_RADIUS_KM = 5;
 export const MAX_RADIUS_KM = 50;
 export const DEFAULT_LIMIT = 100;
 export const MAX_LIMIT = 200;
+export const MAX_CITY_LENGTH = 100;
 
 type ParseResult = { ok: true; filters: VendorFilters } | { ok: false; error: string };
 
@@ -51,7 +53,15 @@ export function parseVendorFilters(params: Params): ParseResult {
     filters.acceptsSnap = snap === "true";
   }
 
-  const latRaw = get(params, "lat");
+  const cityRaw = get(params, "city")?.trim();
+  if (cityRaw && cityRaw.toLowerCase() !== "all") {
+    if (cityRaw.length > MAX_CITY_LENGTH) {
+      return { ok: false, error: `city must be at most ${MAX_CITY_LENGTH} characters` };
+    }
+    filters.city = cityRaw;
+  }
+
+  const latRaw =get(params, "lat");
   const lngRaw = get(params, "lng");
   if (latRaw || lngRaw) {
     const lat = Number(latRaw);

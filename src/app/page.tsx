@@ -7,6 +7,8 @@ export default function Home() {
   const [program, setProgram] = useState("");
   const [vendorType, setVendorType] = useState("");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [city, setCity] = useState("");
+  const [cities, setCities] = useState<string[]>([]);
   const [vendors, setVendors] = useState<Vendor[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -14,6 +16,7 @@ export default function Home() {
     const q = new URLSearchParams();
     if (program) q.set("program", program);
     if (vendorType) q.set("vendorType", vendorType);
+    if (city) q.set("city", city);
     if (coords) {
       q.set("lat", String(coords.lat));
       q.set("lng", String(coords.lng));
@@ -27,7 +30,20 @@ export default function Home() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load vendors");
     }
-  }, [program, vendorType, coords]);
+  }, [program, vendorType, city, coords]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/cities")
+      .then((r) => (r.ok ? r.json() : { cities: [] }))
+      .then((d) => {
+        if (!cancelled && Array.isArray(d.cities)) setCities(d.cities);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -42,11 +58,20 @@ export default function Home() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Find healthy-food incentives in Boston — including ones that come to you</h1>
+      <h1 className="text-2xl font-bold">Find healthy-food incentives in Massachusetts — including ones that come to you</h1>
       <p className="text-sm text-gray-700">
         Looking for options that come to you? Filter by the Mobile market or CSA vendor types below.
       </p>
       <div className="flex flex-wrap gap-2">
+        <label className="text-sm">
+          City
+          <select className="ml-1 rounded border p-1" value={city} onChange={(e) => setCity(e.target.value)}>
+            <option value="">All MA</option>
+            {cities.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </label>
         <label className="text-sm">
           Program
           <select className="ml-1 rounded border p-1" value={program} onChange={(e) => setProgram(e.target.value)}>

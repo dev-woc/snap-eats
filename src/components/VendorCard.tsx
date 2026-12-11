@@ -12,6 +12,7 @@ export function VendorCard({ vendor }: { vendor: Vendor }) {
         {VENDOR_TYPE_LABELS[vendor.vendor_type]}
         {vendor.neighborhood ? ` · ${vendor.neighborhood}` : ""}
         {vendor.address ? ` · ${vendor.address}` : ""}
+        {vendor.city ? ` · ${vendor.city}` : ""}
         {vendor.distance_km != null ? ` · ${Number(vendor.distance_km).toFixed(1)} km` : ""}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">

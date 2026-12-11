@@ -6,7 +6,7 @@ research done before locking question 3/6.
 
 ## 1. Who's it for first
 
-**Boston, MA** (not Detroit). v1 targets Boston SNAP/EBT holders and the
+**Massachusetts** (not Detroit; WAY-85 expanded scope from Boston-only to all MA cities; DUFB remains Boston-only). v1 targets Massachusetts SNAP/EBT holders and the
 farmers markets, farm stands, mobile markets, CSAs and grocery stores tied
 to SNAP healthy-food incentives.
 
@@ -153,6 +153,6 @@ real EBT numbers or other benefits PII (per SOUL.md boundary).
 - EBT payment processing / checkout.
 - Restaurant-based incentive redemption (none found funded in Boston).
 - Restaurant delivery, in-app delivery ordering/dispatch, and paying delivery fees.
-- Any city/vendor outside Boston.
+- Any city/vendor outside Massachusetts (statewide HIP vendors are in scope as of WAY-85; DUFB data outside Boston is not).
 - GusNIP produce-prescription referral flows (clinical, not consumer
   self-serve).

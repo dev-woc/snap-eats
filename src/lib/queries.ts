@@ -29,7 +29,7 @@ const HAVERSINE = `(${2 * EARTH_RADIUS_KM} * asin(sqrt(least(1.0,
 export function buildVendorQuery(f: VendorFilters): { text: string; params: unknown[] } {
   const params: unknown[] = [];
   const where: string[] = [
-    "v.city = 'Boston'",
+    "v.state = 'MA'",
     // Hide vendors whose incentives are all ended: a historical ended row would
     // otherwise duplicate the live row for the same store. No incentives => still listed.
     "(NOT EXISTS (SELECT 1 FROM vendor_incentives e WHERE e.vendor_id = v.id) OR EXISTS (SELECT 1 FROM vendor_incentives e WHERE e.vendor_id = v.id AND e.status <> 'ended'))",
@@ -47,6 +47,10 @@ export function buildVendorQuery(f: VendorFilters): { text: string; params: unkn
       `EXISTS (SELECT 1 FROM vendor_incentives x JOIN incentive_programs xp ON xp.id = x.program_id
                WHERE x.vendor_id = v.id AND xp.code = $${params.length})`,
     );
+  }
+  if (f.city) {
+    params.push(f.city);
+    where.push(`lower(v.city) = lower($${params.length})`);
   }
   if (f.vendorType) {
     params.push(f.vendorType);
@@ -79,7 +83,19 @@ export async function listVendors(db: Db, filters: VendorFilters): Promise<Vendo
 // Deliberately unfiltered by incentive status: direct id lookup must still resolve
 // ended vendors for historical and audit purposes.
 export async function getVendor(db: Db, id: number): Promise<Vendor | null> {
-  const text = `${SELECT_VENDOR.replace("__DIST__", "NULL::double precision")} WHERE v.id = $1 AND v.city = 'Boston'`;
+  const text = `${SELECT_VENDOR.replace("__DIST__", "NULL::double precision")} WHERE v.id = $1 AND v.state = 'MA'`;
   const rows = (await db.query(text, [id])) as unknown as Vendor[];
   return rows[0] ?? null;
+}
+
+/** Distinct cities of listed MA vendors (same visibility rule as the listing). */
+export async function listCities(db: Db): Promise<string[]> {
+  const rows = await db.query(
+    `SELECT DISTINCT v.city FROM vendors v
+     WHERE v.state = 'MA'
+       AND (NOT EXISTS (SELECT 1 FROM vendor_incentives e WHERE e.vendor_id = v.id)
+            OR EXISTS (SELECT 1 FROM vendor_incentives e WHERE e.vendor_id = v.id AND e.status <> 'ended'))
+     ORDER BY v.city`,
+  );
+  return rows.map((r) => String(r.city));
 }
