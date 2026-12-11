@@ -1,8 +1,10 @@
 # snap-eats
 
-Boston, MA SNAP healthy-food incentive finder (Next.js PWA + Neon Postgres). Surfaces HIP (active) and
-Boston DUFB (**currently suspended**) vendors, plus plain SNAP-accepting retailers. It does **not** process EBT
+Boston, MA healthy incentive finder, with a delivery angle (Next.js PWA + Neon Postgres) — not a restaurant-delivery app.
+Surfaces HIP (active) and Boston DUFB (**currently suspended**) vendors, plus plain SNAP-accepting retailers. It does **not** process EBT
 payments and never collects EBT numbers, PINs or case numbers. Accounts are email-only. See `docs/PRD.md`.
+
+- **Positioning & funding:** [`docs/PRD.md`](docs/PRD.md) (WAY-72 positioning decision) and [`docs/grants.md`](docs/grants.md) (grant research).
 
 ## Setup
 
