@@ -2,7 +2,7 @@
   "name": "snap-eats",
   "version": "0.1.0",
   "private": true,
-  "description": "Boston SNAP healthy-food incentive finder (HIP / DUFB). No EBT payments.",
+  "description": "Massachusetts SNAP healthy-food incentive finder (HIP / DUFB). No EBT payments.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

@@ -1,6 +1,6 @@
 # snap-eats
 
-Boston, MA healthy incentive finder, with a delivery angle (Next.js PWA + Neon Postgres) — not a restaurant-delivery app.
+Massachusetts healthy incentive finder (statewide HIP vendors from `db/seed/sources/ma-hip-vendors.json`, drawn from 2021–2022 DTA onboarding pages — confirm at dtafinder.com), with a delivery angle (Next.js PWA + Neon Postgres) — not a restaurant-delivery app.
 Surfaces HIP (active) and Boston DUFB (**currently suspended**) vendors, plus plain SNAP-accepting retailers. It does **not** process EBT
 payments and never collects EBT numbers, PINs or case numbers. Accounts are email-only. See `docs/PRD.md`.
 

@@ -15,13 +15,13 @@ export async function seed(db: Db): Promise<void> {
   const seededIds: number[] = [];
   for (const v of VENDORS) {
     const rows = await db.query(
-      `INSERT INTO vendors (name, vendor_type, address, neighborhood, hours, lat, lng, accepts_snap, source, source_url)
-       VALUES ($1,$2::vendor_type,$3,$4,$5,$6,$7,TRUE,$8,$9)
+      `INSERT INTO vendors (name, city, vendor_type, address, neighborhood, hours, lat, lng, accepts_snap, source, source_url)
+       VALUES ($1,$2,$3::vendor_type,$4,$5,$6,$7,$8,TRUE,$9,$10)
        ON CONFLICT (name, COALESCE(address, '')) DO UPDATE SET
-         vendor_type=EXCLUDED.vendor_type, neighborhood=EXCLUDED.neighborhood, hours=EXCLUDED.hours,
+         city=EXCLUDED.city, vendor_type=EXCLUDED.vendor_type, neighborhood=EXCLUDED.neighborhood, hours=EXCLUDED.hours,
          lat=EXCLUDED.lat, lng=EXCLUDED.lng, source=EXCLUDED.source, source_url=EXCLUDED.source_url
        RETURNING id`,
-      [v.name, v.vendor_type, v.address, v.neighborhood, v.hours, v.lat, v.lng, v.source, v.source_url],
+      [v.name, v.city, v.vendor_type, v.address, v.neighborhood, v.hours, v.lat, v.lng, v.source, v.source_url],
     );
     seededIds.push(Number(rows[0].id));
     await db.query(

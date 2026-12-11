@@ -1,9 +1,10 @@
 import hipSource from "./sources/boston-hip-vendors.json";
+import maSource from "./sources/ma-hip-vendors.json";
 import dufbSource from "./sources/boston-dufb-stores.json";
 import type { ProgramCode, VendorType } from "../../src/lib/types";
 
 /**
- * Curated seed data. Boston, MA only. Idempotent upsert; vendors dropped from these lists are marked
+ * Curated seed data. Boston HIP + DUFB, plus statewide HIP rows (non-Boston MA cities). Idempotent upsert; vendors dropped from these lists are marked
  * `ended` by seed() (never deleted).
  *
  * DUFB stores: db/seed/sources/boston-dufb-stores.json (the six named in docs/PRD.md section 3).
@@ -42,6 +43,7 @@ export const PROGRAMS = [
 
 export interface SeedVendor {
   name: string;
+  city: string;
   vendor_type: VendorType;
   address: string | null;
   neighborhood: string | null;
@@ -71,6 +73,7 @@ interface HipRow {
 
 const hip = (r: HipRow): SeedVendor => ({
   name: r.name,
+  city: "Boston",
   vendor_type: r.vendor_type as VendorType,
   address: r.address,
   neighborhood: r.neighborhood,
@@ -85,10 +88,36 @@ const hip = (r: HipRow): SeedVendor => ({
   status_note: HIP_NOTE,
 });
 
-const DUFB_URL = dufbSource.source_urls[0];
+interface MaRow extends HipRow {
+  city: string;
+  source_url: string;
+}
+
+const MA_NOTE =
+  "Listed by DTA as a HIP vendor in 2021–2022 onboarding pages (not a confirmed current list) — confirm participation at dtafinder.com before visiting.";
+
+const maHip = (r: MaRow): SeedVendor => ({
+  name: r.name,
+  city: r.city,
+  vendor_type: r.vendor_type as VendorType,
+  address: r.address,
+  neighborhood: r.neighborhood,
+  hours: null,
+  lat: null,
+  lng: null,
+  source: "mass.gov DTA HIP vendor list",
+  source_url: r.source_url,
+  last_verified_at: r.last_verified_at ?? maSource.last_verified_at,
+  program: "HIP",
+  status: "active",
+  status_note: MA_NOTE,
+});
+
+const DUFB_URL =dufbSource.source_urls[0];
 
 const dufb = (r: { name: string; address: string | null; neighborhood: string | null }): SeedVendor => ({
   name: r.name,
+  city: "Boston",
   vendor_type: "grocery_store",
   address: r.address,
   neighborhood: r.neighborhood,
@@ -105,5 +134,6 @@ const dufb = (r: { name: string; address: string | null; neighborhood: string | 
 
 export const VENDORS: SeedVendor[] = [
   ...(hipSource.vendors as HipRow[]).map(hip),
+  ...(maSource.vendors as MaRow[]).map(maHip),
   ...dufbSource.stores.map(dufb),
 ];

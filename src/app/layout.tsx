@@ -5,9 +5,9 @@ import { Footer } from "@/components/Footer";
 import { RegisterSw } from "@/components/RegisterSw";
 
 export const metadata: Metadata = {
-  title: "snap-eats — Boston healthy incentive finder",
+  title: "snap-eats — Massachusetts healthy incentive finder",
   description:
-    "Find Boston healthy-food incentives (HIP, DUFB) and vendors that deliver or come to you, like mobile markets and CSA farm shares. No EBT payments.",
+    "Find Massachusetts healthy-food incentives (HIP, DUFB) and vendors that deliver or come to you, like mobile markets and CSA farm shares. No EBT payments.",
   manifest: "/manifest.webmanifest",
 };
 
@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <nav className="border-b border-gray-200 bg-white p-4">
-          <Link href="/" className="font-bold text-green-800">snap-eats · Boston</Link>
+          <Link href="/" className="font-bold text-green-800">snap-eats · Massachusetts</Link>
         </nav>
         <main className="mx-auto max-w-2xl p-4">{children}</main>
         <Footer />

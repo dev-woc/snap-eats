@@ -1,0 +1,56 @@
+{
+  "_comment": "WAY-85 (retrieved 2026-12-10 from search-engine extracts of official mass.gov pages; mass.gov returns 403 to direct fetches). The current authorized HIP vendor list is the DTA Finder interactive map (www.dtafinder.com), which could not be read. Rows here come from 2021-2022 onboarding pages (DTA HIP New Vendor Status List, 'Complete' rows, current as of 2021-08-19; and the 2022-08-09 press release announcing 107 newly selected HIP farm vendors). They are NOT a confirmed 2026 vendor list: participation must be confirmed at dtafinder.com. Only vendors whose type is clear from their own name are included (all farmers markets). Neither source gives street addresses. DUFB is a Boston-only program and no DUFB data is included here.",
+  "program": "HIP",
+  "source_urls": [
+    "https://www.mass.gov/info-details/healthy-incentives-program-hip-new-vendor-status-list",
+    "https://www.mass.gov/news/baker-polito-administration-announces-over-100-new-healthy-incentives-program-farm-vendors"
+  ],
+  "last_verified_at": "2026-12-10",
+  "vendors": [
+    {
+      "name": "Holyoke Farmers Market",
+      "address": null,
+      "neighborhood": null,
+      "city": "Holyoke",
+      "vendor_type": "farmers_market",
+      "source_url": "https://www.mass.gov/info-details/healthy-incentives-program-hip-new-vendor-status-list",
+      "last_verified_at": "2026-12-10"
+    },
+    {
+      "name": "Belchertown Farmers and Artisans Market",
+      "address": null,
+      "neighborhood": null,
+      "city": "Belchertown",
+      "vendor_type": "farmers_market",
+      "source_url": "https://www.mass.gov/news/baker-polito-administration-announces-over-100-new-healthy-incentives-program-farm-vendors",
+      "last_verified_at": "2026-12-10"
+    },
+    {
+      "name": "Billerica Community Farmers Market",
+      "address": null,
+      "neighborhood": null,
+      "city": "Billerica",
+      "vendor_type": "farmers_market",
+      "source_url": "https://www.mass.gov/news/baker-polito-administration-announces-over-100-new-healthy-incentives-program-farm-vendors",
+      "last_verified_at": "2026-12-10"
+    },
+    {
+      "name": "The Farmers Market at Forest Park",
+      "address": null,
+      "neighborhood": null,
+      "city": "Springfield",
+      "vendor_type": "farmers_market",
+      "source_url": "https://www.mass.gov/news/baker-polito-administration-announces-over-100-new-healthy-incentives-program-farm-vendors",
+      "last_verified_at": "2026-12-10"
+    },
+    {
+      "name": "Orleans Farmers Market, Inc.",
+      "address": null,
+      "neighborhood": null,
+      "city": "Orleans",
+      "vendor_type": "farmers_market",
+      "source_url": "https://www.mass.gov/news/baker-polito-administration-announces-over-100-new-healthy-incentives-program-farm-vendors",
+      "last_verified_at": "2026-12-10"
+    }
+  ]
+}

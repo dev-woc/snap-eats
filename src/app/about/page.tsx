@@ -5,7 +5,7 @@ export default function About() {
     <div className="space-y-3">
       <h1 className="text-2xl font-bold">About / how it works</h1>
       <p>
-        snap-eats is a Boston healthy-incentive finder, with a delivery angle: it helps SNAP households find vendors
+        snap-eats is a Massachusetts healthy-incentive finder, with a delivery angle: it helps SNAP households find vendors
         tied to real healthy-food incentive programs, including vendors that deliver or come to you, like mobile
         markets and CSA farm shares.
       </p>
