@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildVendorQuery, DEFAULT_NEARBY_RADIUS_KM, RADIUS_OPTIONS_KM } from "./vendor-query";
+import {
+  buildVendorQuery,
+  DEFAULT_NEARBY_RADIUS_KM,
+  formatDistanceKm,
+  normalizeRadiusKm,
+  RADIUS_OPTIONS_KM,
+} from "./vendor-query";
 
 const coords = { lat: 42.36, lng: -71.06 };
 
@@ -48,5 +54,36 @@ describe("buildVendorQuery", () => {
 
   it("exposes radius options within the server limit", () => {
     expect([...RADIUS_OPTIONS_KM]).toEqual([5, 10, 25, 50]);
+  });
+
+  it("is stable across radius changes without coords (no pointless refetch key change)", () => {
+    expect(buildVendorQuery({ program: "HIP", radiusKm: 5 })).toBe(buildVendorQuery({ program: "HIP", radiusKm: 50 }));
+  });
+});
+
+describe("normalizeRadiusKm", () => {
+  it("defaults, clamps and passes through", () => {
+    expect(normalizeRadiusKm(undefined)).toBe(10);
+    expect(normalizeRadiusKm(25)).toBe(25);
+    expect(normalizeRadiusKm(51)).toBe(50);
+    expect(normalizeRadiusKm(-1)).toBe(10);
+  });
+});
+
+describe("formatDistanceKm", () => {
+  it("formats numbers and numeric strings to one decimal", () => {
+    expect(formatDistanceKm(1.234)).toBe("1.2 km");
+    expect(formatDistanceKm("3.456")).toBe("3.5 km");
+    expect(formatDistanceKm(0)).toBe("0.0 km");
+  });
+
+  it("returns null for missing or non-numeric values instead of NaN", () => {
+    expect(formatDistanceKm(null)).toBeNull();
+    expect(formatDistanceKm(undefined)).toBeNull();
+    expect(formatDistanceKm("")).toBeNull();
+    expect(formatDistanceKm("  ")).toBeNull();
+    expect(formatDistanceKm("abc")).toBeNull();
+    expect(formatDistanceKm(NaN)).toBeNull();
+    expect(formatDistanceKm(Infinity)).toBeNull();
   });
 });

@@ -34,3 +34,15 @@ export function buildVendorQuery(input: VendorQueryInput): string {
   }
   return q.toString();
 }
+
+/**
+ * Formats `distance_km` (number or numeric string from the API) as "1.2 km".
+ * Returns null for null/undefined/empty/non-numeric values so callers never render "NaN km".
+ */
+export function formatDistanceKm(distanceKm: number | string | null | undefined): string | null {
+  if (distanceKm === null || distanceKm === undefined) return null;
+  if (typeof distanceKm === "string" && distanceKm.trim() === "") return null;
+  const n = typeof distanceKm === "number" ? distanceKm : Number(distanceKm);
+  if (!Number.isFinite(n) || n < 0) return null;
+  return `${n.toFixed(1)} km`;
+}
