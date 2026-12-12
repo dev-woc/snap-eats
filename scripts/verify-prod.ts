@@ -7,11 +7,16 @@
  *
  * Exits 1 if any check fails or any request errors. See docs/ops-prod-data.md.
  */
-import { checkCities, checkCoordinates, checkNearby, type CheckResult } from "./verify-prod-lib";
+import {
+  checkCities,
+  checkCoordinates,
+  checkNearby,
+  NEARBY_POINT,
+  NEARBY_QUERY,
+  type CheckResult,
+} from "./verify-prod-lib";
 
 const DEFAULT_BASE_URL = "https://snap-eats-iota.vercel.app";
-// Boston City Hall.
-const NEARBY_QUERY = "lat=42.3603&lng=-71.0580&radiusKm=10";
 const TIMEOUT_MS = 20_000;
 
 async function fetchJson(url: string): Promise<unknown> {
@@ -39,7 +44,7 @@ async function main(): Promise<number> {
   const results = await Promise.all([
     run("cities", `${base}/api/cities`, checkCities),
     run("coordinates", `${base}/api/vendors`, checkCoordinates),
-    run("nearby", `${base}/api/vendors?${NEARBY_QUERY}`, checkNearby),
+    run("nearby", `${base}/api/vendors?${NEARBY_QUERY}`, (body) => checkNearby(body, NEARBY_POINT.radiusKm)),
   ]);
 
   for (const r of results) console.log(`${r.ok ? "PASS" : "FAIL"} ${r.name}: ${r.detail}`);

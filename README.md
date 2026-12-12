@@ -12,7 +12,7 @@ payments and never collects EBT numbers, PINs or case numbers. Accounts are emai
 npm install
 cp .env.example .env        # then set DATABASE_URL (never commit .env)
 npm run db:migrate          # applies db/migrations/*.sql, tracked in schema_migrations
-npm run db:seed             # idempotent upsert of programs + curated vendors
+npm run db:seed             # idempotent upsert of programs + curated vendors (statewide, cached coordinates)
 npm run import:usda -- path/to/usda-retailers.csv   # optional: USDA SNAP Retailer Locator CSV (Boston rows only)
 npm run dev
 ```
@@ -44,7 +44,19 @@ Migrate and seed are safe to run repeatedly. `npm run check` runs lint, typechec
 
 1. Create a Neon project and copy its connection string.
 2. Run `DATABASE_URL=<neon url> npm run db:migrate && DATABASE_URL=<neon url> npm run db:seed` locally.
+   `db:migrate` applies **every** pending `db/migrations/*.sql` (0001 init, 0002 statewide MA, 0003 geocode
+   columns), tracked in `schema_migrations`. `db:seed` upserts statewide HIP vendors with cached coordinates.
+   **Re-run both against the prod DB whenever a new migration or seed data ships.** The deploy does not do it for you.
 3. Import the repo in Vercel; add `DATABASE_URL` under Project → Settings → Environment Variables.
 4. Deploy. No `vercel.json` is needed. `/sw.js` gets `Cache-Control: no-cache` via `next.config.ts`.
+   The API routes read the DB live (`force-dynamic`), so data changes need no redeploy.
+5. Verify: `npm run verify:prod` (read-only; defaults to https://snap-eats-iota.vercel.app, or pass a base URL
+   as an argument or `VERIFY_BASE_URL`). It exits 1 if any check fails.
 
 The connection string lives only in Vercel env vars and a gitignored local `.env`.
+
+### Production data (WAY-188)
+
+Prod showed only Boston and no coordinates because 0002/0003 and the statewide seed were never applied.
+Step-by-step fix, verification and rollback: [`docs/ops-prod-data.md`](docs/ops-prod-data.md).
+Check prod at any time with `npm run verify:prod`.

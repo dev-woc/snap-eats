@@ -14,7 +14,8 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx db/seed/run.ts",
     "import:usda": "tsx scripts/import-usda.ts",
-    "geocode:vendors": "tsx scripts/geocode-vendors.ts"
+    "geocode:vendors": "tsx scripts/geocode-vendors.ts",
+    "verify:prod": "tsx scripts/verify-prod.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

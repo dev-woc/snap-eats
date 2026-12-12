@@ -3,6 +3,12 @@
  * See docs/ops-prod-data.md.
  */
 
+/** Acceptance point for the `nearby` check: Boston City Hall, 10 km radius. */
+export const NEARBY_POINT = { lat: 42.3603, lng: -71.058, radiusKm: 10 } as const;
+
+/** Query string for /api/vendors at NEARBY_POINT: "lat=42.3603&lng=-71.0580&radiusKm=10". */
+export const NEARBY_QUERY = `lat=${NEARBY_POINT.lat.toFixed(4)}&lng=${NEARBY_POINT.lng.toFixed(4)}&radiusKm=${NEARBY_POINT.radiusKm}`;
+
 export interface CheckResult {
   name: string;
   ok: boolean;
@@ -54,8 +60,11 @@ export function checkCities(body: unknown): CheckResult {
   };
 }
 
-/** /api/vendors?lat&lng&radiusKm: non-empty, every vendor has finite distance_km, non-decreasing. */
-export function checkNearby(body: unknown): CheckResult {
+/**
+ * /api/vendors?lat&lng&radiusKm: non-empty, every vendor has finite distance_km, non-decreasing,
+ * and (when maxKm is given) none beyond the requested radius.
+ */
+export function checkNearby(body: unknown, maxKm?: number): CheckResult {
   const name = "nearby";
   if (!isRecord(body)) return { name, ok: false, detail: `expected a JSON object, got ${describe(body)}` };
   const vendors = body.vendors;
@@ -85,6 +94,10 @@ export function checkNearby(body: unknown): CheckResult {
     }
   }
   const max = distances[distances.length - 1];
+  // Small tolerance: the API may serialise distance_km with rounding.
+  if (maxKm !== undefined && max > maxKm + 1e-6) {
+    return { name, ok: false, detail: `vendor at ${max} km is outside the requested ${maxKm} km radius` };
+  }
   return {
     name,
     ok: true,
