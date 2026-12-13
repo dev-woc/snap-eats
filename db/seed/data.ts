@@ -101,7 +101,7 @@ function geo(name: string) {
 
 const HIP_URL = hipSource.source_urls[0];
 const HIP_NOTE =
-  "Seed entry — confirm participation and schedule against the current boston.gov / DTA farmers market list before visiting.";
+  "Schedules change seasonally. Confirm days and hours with the market before you go.";
 
 interface HipRow {
   name: string;
