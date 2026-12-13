@@ -7,17 +7,61 @@ const REDEEM: Record<string, string> = {
   DUFB: "When the program is running: shop at this store and the discount is applied at checkout. The program is not running right now.",
 };
 
+/** Internal/placeholder notes (e.g. "Seed entry — confirm ...") must never be shown to the public. */
+export function isPublicNote(note: string | null): boolean {
+  if (note == null || note.trim() === "") return false;
+  return !/^\s*seed entry/i.test(note);
+}
+
+// Google Maps URLs, directions action format:
+// https://developers.google.com/maps/documentation/urls/get-started
+export function directionsUrl(vendor: Pick<Vendor, "address" | "city">): string | null {
+  const { address, city } = vendor;
+  if (!address) return null;
+  const destination = city ? `${address}, ${city}, MA` : `${address}, MA`;
+  return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(destination);
+}
+
+const NewTabHint = () => <span className="sr-only"> (opens in new tab)</span>;
+
 export function VendorDetail({ vendor }: { vendor: Vendor }) {
+  const headerParts = [
+    VENDOR_TYPE_LABELS[vendor.vendor_type],
+    vendor.neighborhood,
+    vendor.city ? `${vendor.city}, MA` : null,
+  ].filter((p): p is string => Boolean(p));
+  const directions = directionsUrl(vendor);
+
   return (
     <article className="space-y-4">
       <header>
         <h1 className="text-2xl font-bold">{vendor.name}</h1>
-        <p className="text-gray-600">
-          {VENDOR_TYPE_LABELS[vendor.vendor_type]}
-          {vendor.neighborhood ? ` · ${vendor.neighborhood}` : ""} · {vendor.city}, MA
-        </p>
+        <p className="text-gray-600">{headerParts.join(" · ")}</p>
         {vendor.address && <p>{vendor.address}</p>}
-        <p>Hours: {vendor.hours ?? "Not listed — check with the vendor"}</p>
+        {directions && (
+          <p>
+            <a href={directions} target="_blank" rel="noopener noreferrer" className="underline">
+              Get directions
+              <NewTabHint />
+            </a>
+          </p>
+        )}
+        <p>
+          Hours:{" "}
+          {vendor.hours ?? (
+            vendor.source_url ? (
+              <>
+                Not listed —{" "}
+                <a href={vendor.source_url} target="_blank" rel="noopener noreferrer" className="underline">
+                  check with the vendor
+                  <NewTabHint />
+                </a>
+              </>
+            ) : (
+              "Not listed — check with the vendor"
+            )
+          )}
+        </p>
       </header>
       {vendor.incentives.length === 0 && vendor.accepts_snap && (
         <section>
@@ -40,7 +84,7 @@ export function VendorDetail({ vendor }: { vendor: Vendor }) {
               not available today.
             </p>
           )}
-          {i.status_note && <p className="text-sm">{i.status_note}</p>}
+          {isPublicNote(i.status_note) && <p className="text-sm">{i.status_note}</p>}
           <h3 className="text-sm font-semibold">How to redeem</h3>
           <p className="text-sm">{REDEEM[i.code]}</p>
           <p className="text-xs text-gray-600">
@@ -49,7 +93,11 @@ export function VendorDetail({ vendor }: { vendor: Vendor }) {
             {i.source_url && (
               <>
                 {" "}
-                · <a className="underline" href={i.source_url}>Source</a>
+                ·{" "}
+                <a className="underline" href={i.source_url} target="_blank" rel="noopener noreferrer">
+                  Source
+                  <NewTabHint />
+                </a>
               </>
             )}
           </p>
