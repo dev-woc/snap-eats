@@ -131,11 +131,11 @@ export function HomeClient({ initialFilters, cities, vendors: serverVendors, inv
           Some filters weren&apos;t recognised, so they were ignored.
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="text-sm">
-          City
+      <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-end">
+        <label className="grid gap-1 text-sm">
+          <span className="block text-sm">City</span>
           <select
-            className="ml-1 rounded border p-1"
+            className="block w-full min-h-11 px-3 py-2 rounded border sm:w-auto"
             value={filters.city}
             onChange={(e) => updateFilter("city", e.target.value)}
           >
@@ -145,10 +145,10 @@ export function HomeClient({ initialFilters, cities, vendors: serverVendors, inv
             ))}
           </select>
         </label>
-        <label className="text-sm">
-          Program
+        <label className="grid gap-1 text-sm">
+          <span className="block text-sm">Program</span>
           <select
-            className="ml-1 rounded border p-1"
+            className="block w-full min-h-11 px-3 py-2 rounded border sm:w-auto"
             value={filters.program}
             onChange={(e) => updateFilter("program", e.target.value)}
           >
@@ -158,10 +158,10 @@ export function HomeClient({ initialFilters, cities, vendors: serverVendors, inv
             <option value="none">SNAP only (no incentive)</option>
           </select>
         </label>
-        <label className="text-sm">
-          Type
+        <label className="grid gap-1 text-sm">
+          <span className="block text-sm">Type</span>
           <select
-            className="ml-1 rounded border p-1"
+            className="block w-full min-h-11 px-3 py-2 rounded border sm:w-auto"
             value={filters.vendorType}
             onChange={(e) => updateFilter("vendorType", e.target.value)}
           >
@@ -174,10 +174,10 @@ export function HomeClient({ initialFilters, cities, vendors: serverVendors, inv
           </select>
         </label>
         {coords && (
-          <label className="text-sm">
-            Radius
+          <label className="grid gap-1 text-sm">
+            <span className="block text-sm">Radius</span>
             <select
-              className="ml-1 rounded border p-1"
+              className="block w-full min-h-11 px-3 py-2 rounded border sm:w-auto"
               value={radiusKm}
               onChange={(e) => setRadiusKm(Number(e.target.value))}
             >
@@ -192,7 +192,7 @@ export function HomeClient({ initialFilters, cities, vendors: serverVendors, inv
           onClick={locate}
           disabled={locating}
           aria-busy={locating}
-          className="rounded bg-green-700 px-3 py-1 text-sm text-white disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-11 w-full rounded bg-green-700 px-3 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           {locating ? "Locating…" : coords ? "Update location" : "Use my location"}
         </button>
@@ -200,7 +200,7 @@ export function HomeClient({ initialFilters, cities, vendors: serverVendors, inv
       {coords && (
         <div role="status" className="rounded border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-900">
           Showing vendors within {radiusKm} km of you ·{" "}
-          <button type="button" onClick={clearLocation} className="font-medium underline">
+          <button type="button" onClick={clearLocation} className="inline-flex min-h-11 items-center font-medium underline">
             Clear location
           </button>
         </div>
@@ -212,7 +212,7 @@ export function HomeClient({ initialFilters, cities, vendors: serverVendors, inv
           <button
             type="button"
             onClick={retry}
-            className="rounded border border-green-700 px-3 py-1 text-sm font-medium text-green-800"
+            className="inline-flex min-h-11 items-center rounded border border-green-700 px-3 py-1 text-sm font-medium text-green-800"
           >
             Try again
           </button>
@@ -236,7 +236,7 @@ export function HomeClient({ initialFilters, cities, vendors: serverVendors, inv
           {list.length === 0 && coords && (
             <p>
               No vendors within {radiusKm} km. Try clearing your location or picking a city.{" "}
-              <button type="button" onClick={clearLocation} className="font-medium text-green-800 underline">
+              <button type="button" onClick={clearLocation} className="inline-flex min-h-11 items-center font-medium text-green-800 underline">
                 Clear location
               </button>
             </p>
