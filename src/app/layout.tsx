@@ -17,10 +17,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2"
+        >
+          Skip to content
+        </a>
         <nav className="border-b border-gray-200 bg-white p-4">
           <Link href="/" className="font-bold text-green-800">snap-eats · Massachusetts</Link>
         </nav>
-        <main className="mx-auto max-w-2xl p-4">{children}</main>
+        <main id="main" tabIndex={-1} className="mx-auto max-w-2xl p-4 outline-none">{children}</main>
         <Footer />
         <RegisterSw />
       </body>
